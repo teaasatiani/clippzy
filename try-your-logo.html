@@ -78,7 +78,11 @@
   .tl-sw.active { box-shadow:0 0 0 2px var(--ink); }
   .tl-sw.custom { background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red); overflow:hidden; }
   .tl-sw.custom input { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; border:0; padding:0; }
-  .tl-code-row { margin-top:14px; }
+  .tl-code-row { margin-top:10px; }
+  .tl-color-block + .tl-color-block { margin-top:16px; padding-top:16px; border-top:1px solid var(--line); }
+  .tl-color-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px; font-size:15px; }
+  .tl-color-head span { font-size:13px; color:var(--muted); text-align:right; }
+  .tl-label { min-width:0; }
   .tl-picked { font-size:14px; color:var(--muted); margin-top:10px; }
   .tl-picked b { color:var(--ink); font-weight:500; }
   .tl-color { width:48px; height:38px; border:1px solid var(--line); border-radius:10px; padding:2px; background:#fff; cursor:pointer; }
@@ -88,9 +92,31 @@
   .tl-download:hover { filter:brightness(.95); }
   .tl-privacy { display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--muted); font-weight:300; line-height:1.45; }
   @media (max-width: 860px) {
-    .tl-main { grid-template-columns:1fr; gap:20px; padding-top:16px; }
-    .tl-stage { position:static; }
+    .tl-hero { padding:18px 16px 14px; }
+    .tl-hero h1 { font-size:26px; margin-bottom:6px; }
+    .tl-hero p { font-size:14px; }
+    .tl-kicker { margin-bottom:6px; font-size:13px; }
+    .tl-main { grid-template-columns:1fr; gap:12px; padding:0 14px 30vh; }
+    /* the preview stays on screen while the controls scroll under it */
+    .tl-stage { position:sticky; top:73px; z-index:5; background:#fff; padding:8px 0 6px; margin:0 -14px; box-shadow:0 6px 8px -6px rgba(0,0,0,.15); }
+    .tl-canvas-wrap { max-width:none; }
+    #tl-canvas { width:auto; height:36vh; max-height:340px; max-width:100%; margin:0 auto; }
+    .tl-stage-hint { font-size:12px; margin-top:2px; }
+    .tl-panel { gap:12px; }
+    .tl-card { padding:14px; border-radius:16px; }
+    .tl-card h2 { font-size:16px; margin-bottom:10px; }
+    .tl-drop { padding:12px; }
+    .tl-sw { width:34px; height:34px; }
+    .tl-swatches { gap:8px; }
+    .tl-code-row { margin-top:8px; }
+    .tl-color-block + .tl-color-block { margin-top:10px; padding-top:10px; }
+    .tl-color-head { margin-bottom:8px; }
+    .tl-hex { padding:7px 10px; width:110px; }
+    .tl-card .tl-note { margin-top:8px; }
   }
+  @media (max-width: 860px) and (max-height: 700px) {
+    #tl-canvas { height:30vh; }
+    .tl-stage-hint { display:none; }  }
 </style>
 </head>
 <body>
@@ -148,25 +174,25 @@
     </div>
 
     <div class="tl-card">
-      <h2><span>2</span>Border color</h2>
-      <div class="tl-swatches" id="tl-border-swatches"></div>
-      <div class="tl-row tl-code-row">
-        <span class="tl-label">Color code</span>
-        <input class="tl-hex" id="tl-border-hex" type="text" maxlength="7" aria-label="Border color code" spellcheck="false" autocomplete="off">
+      <h2><span>2</span>Colors</h2>
+      <div class="tl-color-block">
+        <div class="tl-color-head"><b>Border</b><span id="tl-border-name"></span></div>
+        <div class="tl-swatches" id="tl-border-swatches"></div>
+        <div class="tl-row tl-code-row">
+          <span class="tl-label">Code</span>
+          <input class="tl-hex" id="tl-border-hex" type="text" maxlength="7" aria-label="Border color code" spellcheck="false" autocomplete="off">
+        </div>
       </div>
-      <div class="tl-picked">Selected: <b id="tl-border-name"></b></div>
-    </div>
-
-    <div class="tl-card">
-      <h2><span>3</span>Background color</h2>
-      <div class="tl-swatches" id="tl-bg-swatches"></div>
-      <div class="tl-row tl-code-row">
-        <span class="tl-label">Color code</span>
-        <input class="tl-hex" id="tl-bg-hex" type="text" maxlength="7" aria-label="Background color code" spellcheck="false" autocomplete="off">
+      <div class="tl-color-block">
+        <div class="tl-color-head"><b>Background</b><span id="tl-bg-name"></span></div>
+        <div class="tl-swatches" id="tl-bg-swatches"></div>
+        <div class="tl-row tl-code-row">
+          <span class="tl-label">Code</span>
+          <input class="tl-hex" id="tl-bg-hex" type="text" maxlength="7" aria-label="Background color code" spellcheck="false" autocomplete="off">
+        </div>
       </div>
-      <div class="tl-picked">Selected: <b id="tl-bg-name"></b></div>
+      <p class="tl-note">Pick a color, tap the rainbow circle for any color, or type your brand's exact color code (for example #E63946).</p>
     </div>
-    <p class="tl-note" style="margin-top:-6px">Choose a color from the palette, use the rainbow circle for any color, or type your brand's exact color code (for example #E63946).</p>
 
     <button class="tl-download" id="tl-download" type="button">DOWNLOAD YOUR DESIGN</button>
     <div class="tl-privacy">
@@ -182,29 +208,21 @@
 
   /* ---------- Border palette: edit names / codes here ---------- */
   var BORDER_COLORS = [
-    { name: 'Clippzy Orange', hex: '#FE8100' },
+    { name: 'White',          hex: '#ECECEC' },
     { name: 'Black',          hex: '#1A1A1A' },
-    { name: 'White',          hex: '#F2F2F2' },
+    { name: 'Clippzy Orange', hex: '#FE8100' },
     { name: 'Red',            hex: '#D62828' },
     { name: 'Royal Blue',     hex: '#1E4FD8' },
-    { name: 'Navy',           hex: '#1B2A4A' },
-    { name: 'Green',          hex: '#1F8A3B' },
-    { name: 'Yellow',         hex: '#F7C600' },
-    { name: 'Pink',           hex: '#F06BA8' },
-    { name: 'Grey',           hex: '#8A8D91' }
+    { name: 'Green',          hex: '#1F8A3B' }
   ];
   /* ---------- Background palette: edit names / codes here ---------- */
   var BG_COLORS = [
-    { name: 'Original Pink', hex: '#F2DEDB' },
     { name: 'White',         hex: '#FFFFFF' },
     { name: 'Cream',         hex: '#F3E9D2' },
+    { name: 'Pink',          hex: '#F2DEDB' },
     { name: 'Light Grey',    hex: '#D9DADC' },
     { name: 'Black',         hex: '#1A1A1A' },
-    { name: 'Red',           hex: '#D62828' },
-    { name: 'Royal Blue',    hex: '#1E4FD8' },
-    { name: 'Navy',          hex: '#1B2A4A' },
-    { name: 'Green',         hex: '#1F8A3B' },
-    { name: 'Yellow',        hex: '#F7C600' }
+    { name: 'Navy',          hex: '#1B2A4A' }
   ];
 
   var W = 629, H = 629;
@@ -444,7 +462,7 @@
   function colorControl(key, colors, swId, hexId, nameId, onChange) {
     var sw = document.getElementById(swId), hexIn = document.getElementById(hexId), nameEl = document.getElementById(nameId);
     var buttons = [];
-    function show() { nameEl.textContent = state[key].name + ' (' + state[key].hex + ')'; }
+    function show() { nameEl.textContent = state[key].name; }
     function mark(el) { buttons.forEach(function (b) { b.classList.toggle('active', b === el); }); }
     function set(name, hex, el, fromCode) {
       // a typed / picked code that matches a palette color gets that color's name
