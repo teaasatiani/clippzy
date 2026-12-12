@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try Your Logo on Clippzy</title>
+<meta name="description" content="Upload your logo, pick border and background colors and preview your custom Clippzy. Your logo stays on your device.">
+<link rel="icon" href="assets/favicon.png">
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet">
+<style>
+  /* All styles are scoped to this page only */
+  :root { --orange:#FE8100; --ink:#090B0F; --muted:#47484A; --soft:#F7F7F8; --line:#E4E4E7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Roboto, Arial, sans-serif; color:var(--ink); background:#fff; }
+  a { color:inherit; }
+  /* header: same look as the main Clippzy site */
+  .tl-header { position:sticky; top:0; z-index:10; background:#fff; }
+  .tl-header-in { max-width:1200px; height:83px; margin:0 auto; padding:0 15px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; }
+  .tl-logo { display:flex; align-items:center; height:63px; padding-right:30px; justify-self:start; }
+  .tl-logo img { height:42px; width:auto; display:block; }
+  .tl-nav { display:flex; }
+  .tl-nav a { font-size:16px; letter-spacing:.9px; color:#47484A; text-decoration:none; line-height:30px; margin:5px 18px 5px 0; }
+  .tl-nav a:hover { color:var(--orange); }
+  .tl-contact-wrap { justify-self:end; }
+  .tl-contact { display:inline-block; text-decoration:none; font-size:16px; letter-spacing:.9px; line-height:28.8px; color:var(--orange); background:#fff; border:1px solid var(--orange); border-radius:25px; padding:10px 40px; margin:16px 0; }
+  .tl-ham { display:none; position:relative; width:50px; height:27px; border:0; background:none; padding:0; cursor:pointer; justify-self:end; }
+  .tl-ham span { position:absolute; right:10px; width:30px; height:2px; border-radius:9px; background:rgba(0,0,0,.65); transition:transform .3s, opacity .3s, top .3s; }
+  .tl-ham span:nth-child(1) { top:2px; } .tl-ham span:nth-child(2) { top:12px; } .tl-ham span:nth-child(3) { top:22px; }
+  .tl-ham.open span:nth-child(1) { top:12px; transform:rotate(45deg); }
+  .tl-ham.open span:nth-child(2) { opacity:0; }
+  .tl-ham.open span:nth-child(3) { top:12px; transform:rotate(-45deg); }
+  @media (max-width: 1000px) {
+    .tl-header-in { height:73px; grid-template-columns:1fr auto auto; }
+    .tl-ham { display:block; margin-left:16px; }
+    .tl-nav { position:absolute; left:0; right:0; top:73px; flex-direction:column; background:#fff; padding:0 15px; max-height:0; overflow:hidden; transition:max-height .5s, padding .5s; box-shadow:0 6px 8px rgba(0,0,0,.06); }
+    .tl-nav.open { max-height:300px; padding:10px 15px 20px; }
+    .tl-nav a { padding:8px 0; margin:0; line-height:normal; }
+    .tl-contact-wrap { grid-column:2; }
+  }
+  @media (max-width: 768px) {
+    .tl-contact-wrap { display:none; }
+  }
+  .tl-hero { background:var(--soft); padding:34px 20px 20px; text-align:center; }
+  .tl-kicker { display:flex; align-items:center; justify-content:center; gap:15px; font-weight:300; letter-spacing:.04em; color:var(--muted); margin:0 0 10px; }
+  .tl-kicker::before, .tl-kicker::after { content:""; width:30px; border-bottom:2px solid var(--orange); }
+  .tl-hero h1 { margin:0 0 10px; font-size:clamp(28px,4vw,42px); font-weight:700; line-height:1.2; }
+  .tl-hero p { margin:0 auto; max-width:620px; color:var(--muted); font-weight:300; line-height:1.5; }
+  .tl-main { max-width:1200px; margin:0 auto; padding:26px 20px 60px; display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:36px; align-items:start; }
+  .tl-stage { position:sticky; top:100px; text-align:center; }
+  .tl-canvas-wrap { position:relative; width:100%; max-width:560px; margin:0 auto; }
+  #tl-canvas { width:100%; height:auto; display:block; touch-action:none; cursor:default; }
+  #tl-canvas.has-logo { cursor:grab; }
+  #tl-canvas.dragging { cursor:grabbing; }
+  .tl-stage-hint { color:var(--muted); font-size:14px; font-weight:300; margin:8px 0 0; }
+  .tl-panel { display:flex; flex-direction:column; gap:18px; }
+  .tl-card { border:1px solid var(--line); border-radius:20px; padding:20px; background:#fff; }
+  .tl-card h2 { font-size:18px; margin:0 0 12px; font-weight:700; }
+  .tl-card h2 span { color:var(--orange); margin-right:6px; }
+  .tl-drop { border:1px dashed var(--orange); border-radius:16px; background:rgba(254,129,0,.03); padding:20px; text-align:center; cursor:pointer; display:block; }
+  .tl-drop.over { background:rgba(254,129,0,.10); }
+  .tl-drop strong { display:block; font-size:16px; margin-bottom:4px; }
+  .tl-drop small { color:var(--muted); font-weight:300; }
+  .tl-drop input { display:none; }
+  .tl-note { font-size:13px; color:var(--muted); font-weight:300; margin:10px 0 0; line-height:1.45; }
+  .tl-warn { display:none; font-size:13px; line-height:1.45; margin:10px 0 0; padding:10px 12px; border-radius:10px; background:#FFF4E8; color:#8A4300; }
+  .tl-warn.show { display:block; }
+  .tl-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .tl-row + .tl-row { margin-top:12px; }
+  .tl-label { font-size:14px; color:var(--muted); min-width:64px; }
+  .tl-range { flex:1; min-width:0; accent-color:var(--orange); }
+  .tl-row.nowrap { flex-wrap:nowrap; }
+  .tl-btn { appearance:none; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:20px; padding:8px 14px; font:500 14px Roboto, Arial, sans-serif; cursor:pointer; }
+  .tl-btn:hover { border-color:var(--orange); color:var(--orange); }
+  .tl-btn:disabled { opacity:.45; cursor:not-allowed; color:var(--ink); border-color:var(--line); }
+  .tl-btn.sq { width:38px; padding:8px 0; text-align:center; }
+  .tl-swatches { display:flex; flex-wrap:wrap; gap:10px; }
+  .tl-sw { width:38px; height:38px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px var(--line); cursor:pointer; padding:0; position:relative; }
+  .tl-sw.active { box-shadow:0 0 0 2px var(--ink); }
+  .tl-sw.custom { background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red); overflow:hidden; }
+  .tl-sw.custom input { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; border:0; padding:0; }
+  .tl-code-row { margin-top:14px; }
+  .tl-picked { font-size:14px; color:var(--muted); margin-top:10px; }
+  .tl-picked b { color:var(--ink); font-weight:500; }
+  .tl-color { width:48px; height:38px; border:1px solid var(--line); border-radius:10px; padding:2px; background:#fff; cursor:pointer; }
+  .tl-hex { width:120px; border:1px solid var(--line); border-radius:10px; padding:9px 10px; font:400 15px Roboto, Arial, sans-serif; text-transform:uppercase; }
+  .tl-hex.bad { border-color:#d33; }
+  .tl-download { appearance:none; border:0; width:100%; background:var(--orange); color:#fff; border-radius:30px; padding:14px 20px; font:500 16px Roboto, Arial, sans-serif; letter-spacing:.03em; cursor:pointer; }
+  .tl-download:hover { filter:brightness(.95); }
+  .tl-privacy { display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--muted); font-weight:300; line-height:1.45; }
+  @media (max-width: 860px) {
+    .tl-main { grid-template-columns:1fr; gap:20px; padding-top:16px; }
+    .tl-stage { position:static; }
+  }
+</style>
+</head>
+<body>
+<header class="tl-header">
+  <div class="tl-header-in">
+    <a class="tl-logo" href="./" aria-label="Clippzy home"><img src="assets/logo-black-on-white.svg" alt="Clippzy" width="130" height="42"></a>
+    <nav class="tl-nav" id="tl-nav">
+      <a href="./#3">Who it's for</a>
+      <a href="./#4">Custom design</a>
+      <a href="./#7">Gallery</a>
+    </nav>
+    <div class="tl-contact-wrap"><a class="tl-contact" href="./#10">CONTACT US</a></div>
+    <button class="tl-ham" id="tl-ham" type="button" aria-label="menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="tl-hero">
+  <p class="tl-kicker">CUSTOM DESIGN</p>
+  <h1>Try Your Logo on Clippzy</h1>
+  <p>Upload your logo, choose the border and background colors, and download your design.</p>
+</section>
+
+<main class="tl-main">
+  <div class="tl-stage">
+    <div class="tl-canvas-wrap">
+      <canvas id="tl-canvas" width="629" height="629" aria-label="Clippzy preview"></canvas>
+    </div>
+    <p class="tl-stage-hint" id="tl-stage-hint">Upload your logo to see it on Clippzy.</p>
+  </div>
+
+  <div class="tl-panel">
+    <div class="tl-card">
+      <h2><span>1</span>Your logo</h2>
+      <label class="tl-drop" id="tl-drop">
+        <input type="file" id="tl-file" accept="image/png,image/svg+xml,image/webp,image/jpeg">
+        <strong id="tl-drop-title">Click to upload your logo</strong>
+        <small>or drag &amp; drop it here</small>
+      </label>
+      <p class="tl-note">For the best result, upload your logo with a <b>transparent background</b> (PNG or SVG).</p>
+      <p class="tl-warn" id="tl-warn">Your logo seems to have a background, so it shows as a box on Clippzy. Upload a version with a transparent background (PNG or SVG) for the best result.</p>
+
+      <div id="tl-logo-controls" style="margin-top:16px">
+        <div class="tl-row nowrap">
+          <span class="tl-label">Size</span>
+          <button class="tl-btn sq" id="tl-smaller" type="button" aria-label="Smaller">&minus;</button>
+          <input class="tl-range" id="tl-size" type="range" min="10" max="100" value="60" aria-label="Logo size">
+          <button class="tl-btn sq" id="tl-bigger" type="button" aria-label="Bigger">+</button>
+        </div>
+        <div class="tl-row">
+          <button class="tl-btn" id="tl-center" type="button">Reset position</button>
+          <button class="tl-btn" id="tl-remove" type="button">Remove logo</button>
+        </div>
+        <p class="tl-note">Drag the logo on the preview to move it.</p>
+      </div>
+    </div>
+
+    <div class="tl-card">
+      <h2><span>2</span>Border color</h2>
+      <div class="tl-swatches" id="tl-border-swatches"></div>
+      <div class="tl-row tl-code-row">
+        <span class="tl-label">Color code</span>
+        <input class="tl-hex" id="tl-border-hex" type="text" maxlength="7" aria-label="Border color code" spellcheck="false" autocomplete="off">
+      </div>
+      <div class="tl-picked">Selected: <b id="tl-border-name"></b></div>
+    </div>
+
+    <div class="tl-card">
+      <h2><span>3</span>Background color</h2>
+      <div class="tl-swatches" id="tl-bg-swatches"></div>
+      <div class="tl-row tl-code-row">
+        <span class="tl-label">Color code</span>
+        <input class="tl-hex" id="tl-bg-hex" type="text" maxlength="7" aria-label="Background color code" spellcheck="false" autocomplete="off">
+      </div>
+      <div class="tl-picked">Selected: <b id="tl-bg-name"></b></div>
+    </div>
+    <p class="tl-note" style="margin-top:-6px">Choose a color from the palette, use the rainbow circle for any color, or type your brand's exact color code (for example #E63946).</p>
+
+    <button class="tl-download" id="tl-download" type="button">DOWNLOAD YOUR DESIGN</button>
+    <div class="tl-privacy">
+      <span aria-hidden="true">&#128274;</span>
+      <span>Your logo never leaves your device. Nothing is uploaded or stored, and everything is cleared when you leave or refresh this page.</span>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Border palette: edit names / codes here ---------- */
+  var BORDER_COLORS = [
+    { name: 'Clippzy Orange', hex: '#FE8100' },
+    { name: 'Black',          hex: '#1A1A1A' },
+    { name: 'White',          hex: '#F2F2F2' },
+    { name: 'Red',            hex: '#D62828' },
+    { name: 'Royal Blue',     hex: '#1E4FD8' },
+    { name: 'Navy',           hex: '#1B2A4A' },
+    { name: 'Green',          hex: '#1F8A3B' },
+    { name: 'Yellow',         hex: '#F7C600' },
+    { name: 'Pink',           hex: '#F06BA8' },
+    { name: 'Grey',           hex: '#8A8D91' }
+  ];
+  /* ---------- Background palette: edit names / codes here ---------- */
+  var BG_COLORS = [
+    { name: 'Original Pink', hex: '#F2DEDB' },
+    { name: 'White',         hex: '#FFFFFF' },
+    { name: 'Cream',         hex: '#F3E9D2' },
+    { name: 'Light Grey',    hex: '#D9DADC' },
+    { name: 'Black',         hex: '#1A1A1A' },
+    { name: 'Red',           hex: '#D62828' },
+    { name: 'Royal Blue',    hex: '#1E4FD8' },
+    { name: 'Navy',          hex: '#1B2A4A' },
+    { name: 'Green',         hex: '#1F8A3B' },
+    { name: 'Yellow',        hex: '#F7C600' }
+  ];
+
+  var W = 629, H = 629;
+  var canvas = document.getElementById('tl-canvas');
+  var ctx = canvas.getContext('2d');
+
+  var state = {
+    border: { name: BORDER_COLORS[0].name, hex: BORDER_COLORS[0].hex },
+    bg: { name: BG_COLORS[0].name, hex: BG_COLORS[0].hex },
+    logo: null,          // HTMLImageElement or canvas
+    logoName: '',
+    size: 60,            // % of inner width
+    cx: 0, cy: 0         // logo center (canvas px)
+  };
+
+  /* ---------- load mockup layers ---------- */
+  var LAYERS = { coil: 'assets/try-logo/coil.png', spec: 'assets/try-logo/coil-spec.png',
+                 inner: 'assets/try-logo/inner.png', shadow: 'assets/try-logo/shadow.png' };
+  var img = {}, px = {}, bounds = null;
+  var coilLayer = document.createElement('canvas'), innerLayer = document.createElement('canvas'), logoLayer = document.createElement('canvas');
+  [coilLayer, innerLayer, logoLayer].forEach(function (c) { c.width = W; c.height = H; });
+
+  function loadImage(src) {
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = rej;
+      im.src = src;
+    });
+  }
+  function pixels(im) {
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d'); g.drawImage(im, 0, 0, W, H);
+    return g.getImageData(0, 0, W, H).data;
+  }
+  function hexToRgb(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function renderCoil() {
+    var rgb = hexToRgb(state.border.hex), s = px.coil, sp = px.spec;
+    var g = coilLayer.getContext('2d'), out = g.createImageData(W, H), d = out.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var a = s[i + 3];
+      if (!a) continue;
+      var k = s[i] / 255 / 0.93, hl = sp[i + 3] / 255 * 0.5;
+      for (var c = 0; c < 3; c++) {
+        var v = Math.min(255, rgb[c] * k);
+        d[i + c] = v + (255 - v) * hl;
+      }
+      d[i + 3] = a;
+    }
+    g.putImageData(out, 0, 0);
+  }
+  function renderInner() {
+    var rgb = hexToRgb(state.bg.hex), s = px.inner;
+    var g = innerLayer.getContext('2d'), out = g.createImageData(W, H), d = out.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var a = s[i + 3];
+      if (!a) continue;
+      var k = s[i] / 255;
+      d[i] = rgb[0] * k; d[i + 1] = rgb[1] * k; d[i + 2] = rgb[2] * k; d[i + 3] = a;
+    }
+    g.putImageData(out, 0, 0);
+  }
+  function logoBox() {
+    var lw = bounds.w * state.size / 100;
+    var lh = lw * (state.logo.height / state.logo.width);
+    var maxH = bounds.h * 0.95;
+    if (lh > maxH) { lh = maxH; lw = lh * (state.logo.width / state.logo.height); }
+    return { w: lw, h: lh };
+  }
+  function renderLogo() {
+    var g = logoLayer.getContext('2d');
+    g.clearRect(0, 0, W, H);
+    if (!state.logo) return;
+    var b = logoBox();
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(state.logo, state.cx - b.w / 2, state.cy - b.h / 2, b.w, b.h);
+    // printed look: keep the logo inside the fabric and follow its shading
+    var data = g.getImageData(0, 0, W, H), d = data.data, s = px.inner;
+    for (var i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      var k = s[i] / 255;
+      d[i] *= k; d[i + 1] *= k; d[i + 2] *= k;
+      d[i + 3] = d[i + 3] * s[i + 3] / 255;
+    }
+    g.putImageData(data, 0, 0);
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(img.shadow, 0, 0, W, H);
+    ctx.drawImage(innerLayer, 0, 0);
+    ctx.drawImage(logoLayer, 0, 0);
+    ctx.drawImage(coilLayer, 0, 0);
+  }
+
+  /* ---------- logo position limits ---------- */
+  function clampPos() {
+    if (!state.logo) return;
+    var b = logoBox();
+    var minX = bounds.x0 + b.w * 0.15, maxX = bounds.x1 - b.w * 0.15;
+    var minY = bounds.y0 + b.h * 0.15, maxY = bounds.y1 - b.h * 0.15;
+    state.cx = Math.max(Math.min(minX, maxX), Math.min(Math.max(minX, maxX), state.cx));
+    state.cy = Math.max(Math.min(minY, maxY), Math.min(Math.max(minY, maxY), state.cy));
+  }
+  // default spot: exactly centered left-right, slightly above the middle (the patch is wider there)
+  var LIFT = 0.07;
+  function homeX() { return bounds.cx; }
+  function homeY() { return bounds.cy - bounds.h * LIFT; }
+  function center() { state.cx = homeX(); state.cy = homeY(); }
+
+  /* ---------- UI: logo ---------- */
+  var fileInput = document.getElementById('tl-file'), drop = document.getElementById('tl-drop');
+  var warn = document.getElementById('tl-warn'), hint = document.getElementById('tl-stage-hint');
+  var sizeInput = document.getElementById('tl-size');
+  var logoButtons = ['tl-smaller', 'tl-bigger', 'tl-center', 'tl-remove'].map(function (id) { return document.getElementById(id); });
+
+  function setLogoControls(on) {
+    logoButtons.forEach(function (b) { b.disabled = !on; });
+    sizeInput.disabled = !on;
+    canvas.classList.toggle('has-logo', on);
+    hint.textContent = on ? 'Drag the logo to move it. Use the slider to resize.' : 'Upload your logo to see it on Clippzy.';
+    document.getElementById('tl-drop-title').textContent = on ? 'Upload a different logo' : 'Click to upload your logo';
+  }
+
+  function hasTransparency(im) {
+    var c = document.createElement('canvas'), n = 200;
+    c.width = n; c.height = n;
+    var g = c.getContext('2d'); g.drawImage(im, 0, 0, n, n);
+    var d = g.getImageData(0, 0, n, n).data, t = 0;
+    for (var i = 3; i < d.length; i += 4) if (d[i] < 245) t++;
+    return t / (n * n) > 0.02;
+  }
+
+  function useFile(file) {
+    if (!file || !/^image\//.test(file.type)) return;
+    var url = URL.createObjectURL(file);
+    var im = new Image();
+    im.onload = function () {
+      var w = im.naturalWidth || 1000, h = im.naturalHeight || 1000;
+      // rasterize once (also handles SVGs without fixed size)
+      var scale = Math.min(1, 2000 / Math.max(w, h));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * scale)); c.height = Math.max(1, Math.round(h * scale));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      state.logo = c; state.logoName = file.name;
+      warn.classList.toggle('show', !hasTransparency(c));
+      // default size: wide logos larger, square / tall logos a bit smaller
+      var ratio = c.width / c.height;
+      state.size = ratio >= 1.5 ? 60 : ratio >= 1 ? 48 : 38; sizeInput.value = state.size;
+      center(); clampPos();
+      setLogoControls(true);
+      renderLogo(); draw();
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); alertMsg('This file could not be opened. Please upload a PNG or SVG logo.'); };
+    im.src = url;
+  }
+  function alertMsg(t) { warn.textContent = t; warn.classList.add('show'); }
+
+  fileInput.addEventListener('change', function () { useFile(fileInput.files[0]); fileInput.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (e) { useFile(e.dataTransfer.files[0]); });
+
+  function setSize(v) {
+    state.size = Math.max(10, Math.min(100, v));
+    sizeInput.value = state.size;
+    clampPos(); renderLogo(); draw();
+  }
+  sizeInput.addEventListener('input', function () { setSize(+sizeInput.value); });
+  document.getElementById('tl-smaller').addEventListener('click', function () { setSize(state.size - 5); });
+  document.getElementById('tl-bigger').addEventListener('click', function () { setSize(state.size + 5); });
+  document.getElementById('tl-center').addEventListener('click', function () { center(); clampPos(); renderLogo(); draw(); });
+  document.getElementById('tl-remove').addEventListener('click', function () {
+    state.logo = null; state.logoName = ''; warn.classList.remove('show');
+    setLogoControls(false); renderLogo(); draw();
+  });
+
+  /* ---------- drag & pinch on the preview ---------- */
+  var pointers = {}, drag = null, pinch = null, frame = 0;
+  function toCanvas(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  }
+  function schedule() {
+    if (frame) return;
+    frame = requestAnimationFrame(function () { frame = 0; renderLogo(); draw(); });
+  }
+  function dist() {
+    var p = Object.keys(pointers).map(function (k) { return pointers[k]; });
+    return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+  }
+  canvas.addEventListener('pointerdown', function (e) {
+    if (!state.logo) return;
+    canvas.setPointerCapture(e.pointerId);
+    pointers[e.pointerId] = toCanvas(e);
+    var n = Object.keys(pointers).length;
+    if (n === 1) { var p = pointers[e.pointerId]; drag = { dx: state.cx - p.x, dy: state.cy - p.y }; canvas.classList.add('dragging'); }
+    if (n === 2) { drag = null; pinch = { d: dist(), size: state.size }; }
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = toCanvas(e);
+    if (pinch && Object.keys(pointers).length === 2) {
+      state.size = Math.max(10, Math.min(100, pinch.size * dist() / pinch.d));
+      sizeInput.value = Math.round(state.size);
+    } else if (drag) {
+      var p = pointers[e.pointerId];
+      state.cx = p.x + drag.dx; state.cy = p.y + drag.dy;
+    }
+    clampPos(); schedule();
+  });
+  function endPointer(e) {
+    delete pointers[e.pointerId];
+    var n = Object.keys(pointers).length;
+    if (n < 2) pinch = null;
+    if (n === 1) { var k = Object.keys(pointers)[0], p = pointers[k]; drag = { dx: state.cx - p.x, dy: state.cy - p.y }; }
+    if (n === 0) { drag = null; canvas.classList.remove('dragging'); }
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  /* ---------- UI: color controls (palette + custom picker + color code) ---------- */
+  function normHex(v) {
+    v = (v || '').trim();
+    if (v && v[0] !== '#') v = '#' + v;
+    if (/^#[0-9a-fA-F]{3}$/.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    return /^#[0-9a-fA-F]{6}$/.test(v) ? v.toUpperCase() : null;
+  }
+  function colorControl(key, colors, swId, hexId, nameId, onChange) {
+    var sw = document.getElementById(swId), hexIn = document.getElementById(hexId), nameEl = document.getElementById(nameId);
+    var buttons = [];
+    function show() { nameEl.textContent = state[key].name + ' (' + state[key].hex + ')'; }
+    function mark(el) { buttons.forEach(function (b) { b.classList.toggle('active', b === el); }); }
+    function set(name, hex, el, fromCode) {
+      // a typed / picked code that matches a palette color gets that color's name
+      var match = null;
+      colors.forEach(function (c, i) { if (c.hex.toUpperCase() === hex) match = i; });
+      if (match !== null && name === 'Custom') { name = colors[match].name; el = buttons[match]; }
+      state[key] = { name: name, hex: hex };
+      mark(el);
+      if (!fromCode) { hexIn.value = hex; hexIn.classList.remove('bad'); }
+      show(); onChange();
+    }
+    colors.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tl-sw';
+      b.style.background = c.hex; b.title = c.name; b.setAttribute('aria-label', c.name);
+      b.addEventListener('click', function () { set(c.name, c.hex.toUpperCase(), b); });
+      sw.appendChild(b); buttons.push(b);
+    });
+    var custom = document.createElement('label');
+    custom.className = 'tl-sw custom'; custom.title = 'Any color';
+    var ci = document.createElement('input');
+    ci.type = 'color'; ci.value = colors[0].hex.toLowerCase(); ci.setAttribute('aria-label', 'Any color');
+    ci.addEventListener('input', function () { set('Custom', ci.value.toUpperCase(), custom); });
+    custom.appendChild(ci); sw.appendChild(custom); buttons.push(custom);
+    hexIn.addEventListener('input', function () {
+      var h = normHex(hexIn.value);
+      if (h) { hexIn.classList.remove('bad'); ci.value = h.toLowerCase(); set('Custom', h, custom, true); }
+      else hexIn.classList.toggle('bad', hexIn.value.trim().length >= 4);
+    });
+    hexIn.addEventListener('blur', function () { hexIn.value = state[key].hex; hexIn.classList.remove('bad'); });
+    hexIn.value = state[key].hex; mark(buttons[0]); show();
+  }
+  colorControl('border', BORDER_COLORS, 'tl-border-swatches', 'tl-border-hex', 'tl-border-name', function () { if (bounds) { renderCoil(); draw(); } });
+  colorControl('bg', BG_COLORS, 'tl-bg-swatches', 'tl-bg-hex', 'tl-bg-name', function () { if (bounds) { renderInner(); renderLogo(); draw(); } });
+  /* ---------- download ---------- */
+  document.getElementById('tl-download').addEventListener('click', function () {
+    var S = 2, pw = 560, out = document.createElement('canvas');
+    out.width = (W + pw) * S; out.height = H * S;
+    var g = out.getContext('2d');
+    g.scale(S, S);
+    g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W + pw, H);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(canvas, 0, 0, W, H);
+    // spec panel
+    var x = W + 30, y = 70;
+    g.fillStyle = '#F7F7F8'; g.fillRect(W, 0, pw, H);
+    g.fillStyle = '#FE8100'; g.fillRect(x, y - 34, 40, 4);
+    g.fillStyle = '#090B0F'; g.font = '700 30px Roboto, Arial, sans-serif'; g.fillText('Clippzy Design', x, y + 6);
+    var now = new Date();
+    var date = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    g.fillStyle = '#47484A'; g.font = '300 17px Roboto, Arial, sans-serif'; g.fillText(date, x, y + 34);
+    y += 90;
+    function item(label, value, swatch) {
+      g.fillStyle = '#47484A'; g.font = '400 15px Roboto, Arial, sans-serif'; g.fillText(label.toUpperCase(), x, y);
+      var tx = x;
+      if (swatch) {
+        g.fillStyle = swatch; g.strokeStyle = '#CFCFD4'; g.lineWidth = 1;
+        g.beginPath(); g.arc(x + 14, y + 26, 14, 0, Math.PI * 2); g.fill(); g.stroke();
+        tx = x + 40;
+      }
+      g.fillStyle = '#090B0F'; g.font = '500 21px Roboto, Arial, sans-serif'; g.fillText(value, tx, y + 34);
+      y += 78;
+    }
+    item('Border color', state.border.name + '  ' + state.border.hex, state.border.hex);
+    item('Background color', state.bg.name + '  ' + state.bg.hex, state.bg.hex);
+    if (state.logo) {
+      var b = logoBox();
+      var offX = Math.round((state.cx - homeX()) / bounds.w * 100), offY = Math.round((homeY() - state.cy) / bounds.h * 100);
+      var pos = (offX === 0 && offY === 0) ? 'Standard position' : ('Moved ' + [offX ? (Math.abs(offX) + '% ' + (offX > 0 ? 'right' : 'left')) : '', offY ? (Math.abs(offY) + '% ' + (offY > 0 ? 'up' : 'down')) : ''].filter(Boolean).join(', '));
+      item('Logo width', Math.round(b.w / bounds.w * 100) + '% of the background', null);
+      item('Logo position', pos, null);
+    } else {
+      item('Logo', 'No logo uploaded', null);
+    }
+    g.fillStyle = '#47484A'; g.font = '300 14px Roboto, Arial, sans-serif';
+    g.fillText('clippzy.com', x, H - 30);
+
+    var name = 'clippzy-design-' + date + '.png';
+    out.toBlob(function (blob) {
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }, 'image/png');
+  });
+
+  /* ---------- mobile menu ---------- */
+  var ham = document.getElementById('tl-ham'), nav = document.getElementById('tl-nav');
+  ham.addEventListener('click', function () {
+    var open = !nav.classList.contains('open');
+    nav.classList.toggle('open', open); ham.classList.toggle('open', open);
+    ham.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  /* ---------- start ---------- */
+  Promise.all(Object.keys(LAYERS).map(function (k) {
+    return loadImage(LAYERS[k]).then(function (im) { img[k] = im; });
+  })).then(function () {
+    px.coil = pixels(img.coil); px.spec = pixels(img.spec); px.inner = pixels(img.inner);
+    // inner area bounds (where the logo can go)
+    var x0 = W, y0 = H, x1 = 0, y1 = 0, d = px.inner;
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      if (d[(y * W + x) * 4 + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    bounds = { x0: x0, y0: y0, x1: x1, y1: y1, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+    setLogoControls(false);
+    renderCoil(); renderInner(); draw();
+  });
+})();
+</script>
+</body>
+</html>
